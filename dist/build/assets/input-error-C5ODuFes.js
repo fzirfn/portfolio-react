@@ -1,0 +1,1 @@
+import{j as n}from"./app-CI3fy0gT.js";import{c as o}from"./button-D98rc5su.js";function m({message:r,className:t="",...e}){return r?n.jsx("p",{...e,className:o("text-sm text-red-600 dark:text-red-400",t),children:r}):null}export{m as I};
