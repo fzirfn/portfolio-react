@@ -1,12 +1,16 @@
-import { motion, useMotionValue, useSpring } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
+import { motion, useMotionValue, useSpring, useReducedMotion } from 'framer-motion';
+import { ArrowUpRight } from '@phosphor-icons/react';
 import { useRef } from 'react';
 import Magnetic from './Magnetic';
+import Reveal from './Reveal';
+import SectionHeading from './SectionHeading';
 
 interface Project {
     id: number;
+    index: string;
     title: string;
     category: string;
+    year: string;
     image: string;
     link: string;
     span: string;
@@ -15,143 +19,154 @@ interface Project {
 const projects: Project[] = [
     {
         id: 1,
-        title: "E-Commerce Mobile App",
-        category: "React Native / Node.js",
-        image: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=80&w=800&auto=format&fit=crop",
-        link: "#",
-        span: "md:col-span-8 md:row-span-2"
+        index: '01',
+        title: 'E-Commerce Mobile App',
+        category: 'React Native / Node.js',
+        year: '2025',
+        image: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=80&w=1200&auto=format&fit=crop',
+        link: '#',
+        span: 'md:col-span-7 md:row-span-2',
     },
     {
         id: 2,
-        title: "Finance Dashboard",
-        category: "Next.js / Tailwind",
-        image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=800&auto=format&fit=crop",
-        link: "#",
-        span: "md:col-span-4 md:row-span-1"
+        index: '02',
+        title: 'Finance Dashboard',
+        category: 'Next.js / Tailwind',
+        year: '2025',
+        image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=800&auto=format&fit=crop',
+        link: '#',
+        span: 'md:col-span-5',
     },
     {
         id: 3,
-        title: "Task Management",
-        category: "Laravel / React",
-        image: "https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?q=80&w=800&auto=format&fit=crop",
-        link: "#",
-        span: "md:col-span-4 md:row-span-1"
+        index: '03',
+        title: 'Task Management',
+        category: 'Laravel / React',
+        year: '2024',
+        image: 'https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?q=80&w=800&auto=format&fit=crop',
+        link: '#',
+        span: 'md:col-span-5',
     },
     {
         id: 4,
-        title: "AI Image Generator",
-        category: "Vue.js / OpenAI",
-        image: "https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?q=80&w=800&auto=format&fit=crop",
-        link: "#",
-        span: "md:col-span-12 md:row-span-1"
-    }
+        index: '04',
+        title: 'AI Image Generator',
+        category: 'Vue.js / OpenAI',
+        year: '2024',
+        image: 'https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?q=80&w=1200&auto=format&fit=crop',
+        link: '#',
+        span: 'md:col-span-12',
+    },
 ];
 
-function InteractiveProjectCard({ project, index }: { project: Project; index: number }) {
-    const cardRef = useRef<HTMLAnchorElement>(null);
-    
-    // Set up motion values for cursor tracking
-    const mouseX = useMotionValue(0);
-    const mouseY = useMotionValue(0);
+function ProjectCard({ project, i }: { project: Project; i: number }) {
+    const reduce = useReducedMotion();
+    const ref = useRef<HTMLAnchorElement>(null);
 
-    const springConfig = { stiffness: 150, damping: 20, mass: 0.1 };
-    const smoothX = useSpring(mouseX, springConfig);
-    const smoothY = useSpring(mouseY, springConfig);
+    const mx = useMotionValue(0);
+    const my = useMotionValue(0);
+    const sx = useSpring(mx, { stiffness: 160, damping: 20, mass: 0.2 });
+    const sy = useSpring(my, { stiffness: 160, damping: 20, mass: 0.2 });
 
-    const handleMouseMove = (e: React.MouseEvent) => {
-        if (!cardRef.current) return;
-        const rect = cardRef.current.getBoundingClientRect();
-        // Center the 40px (w-10 h-10) indicator circle around the actual pointer tip
-        const x = e.clientX - rect.left - 20;
-        const y = e.clientY - rect.top - 20;
-        
-        mouseX.set(x);
-        mouseY.set(y);
+    const onMove = (e: React.MouseEvent) => {
+        if (reduce || !ref.current) return;
+        const rect = ref.current.getBoundingClientRect();
+        mx.set(e.clientX - rect.left - 24);
+        my.set(e.clientY - rect.top - 24);
     };
 
     return (
-        <motion.a 
-            href={project.link}
-            ref={cardRef}
-            onMouseMove={handleMouseMove}
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-50px" }}
-            transition={{ duration: 0.8, delay: index * 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className={`group relative block overflow-hidden border border-border bg-muted/20 cursor-pointer ${project.span}`}
-        >
-            <img 
-                src={project.image} 
-                alt={project.title}
-                className="absolute inset-0 w-full h-full object-cover grayscale opacity-50 group-hover:grayscale-0 group-hover:scale-[1.03] group-hover:opacity-90 transition-all duration-700 ease-out"
-            />
-            {/* Premium radial vignette shade */}
-            <div className="absolute inset-0 bg-gradient-to-t from-background/95 via-background/25 to-transparent opacity-90 transition-opacity duration-500 group-hover:opacity-85" />
-            
-            {/* Mouse tracking follow cursor button */}
-            <motion.div 
-                style={{ x: smoothX, y: smoothY }}
-                className="absolute top-0 left-0 w-10 h-10 rounded-full border border-foreground bg-background flex items-center justify-center pointer-events-none opacity-0 group-hover:opacity-100 scale-0 group-hover:scale-100 transition-all duration-300 z-20"
+        <Reveal delay={i * 0.08} className={project.span}>
+            <motion.a
+                ref={ref}
+                href={project.link}
+                onMouseMove={onMove}
+                data-cursor="hover"
+                className="group relative block h-full min-h-[300px] overflow-hidden border border-border bg-muted md:min-h-0"
             >
-                <ArrowUpRight className="w-5 h-5 text-foreground" />
-            </motion.div>
+                <img
+                    src={project.image}
+                    alt={project.title}
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover opacity-45 grayscale transition-all duration-700 ease-out group-hover:scale-[1.04] group-hover:opacity-75 group-hover:grayscale-0"
+                />
+                {/* Ink vignette */}
+                <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent" />
 
-            <div className="absolute inset-0 p-6 md:p-8 flex flex-col justify-between z-10 pointer-events-none">
-                {/* Top Tag */}
-                <div className="flex justify-between items-start">
-                    <span className="text-[10px] font-mono tracking-widest uppercase px-2.5 py-1 border border-border/40 bg-background/85 backdrop-blur-sm text-foreground">
-                        {project.category}
-                    </span>
-                </div>
+                {/* Cursor-follow action chip */}
+                {!reduce && (
+                    <motion.div
+                        style={{ x: sx, y: sy }}
+                        className="pointer-events-none absolute left-0 top-0 z-20 flex h-12 w-12 items-center justify-center border border-foreground bg-background opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                    >
+                        <ArrowUpRight className="h-5 w-5 text-foreground" />
+                    </motion.div>
+                )}
 
-                {/* Bottom Details */}
-                <div>
-                    <h4 className="text-2xl md:text-3xl font-black tracking-tight text-foreground uppercase mb-2">
-                        {project.title}
-                    </h4>
-                    <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-mono">
-                        View Project
-                    </p>
+                <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between p-6 md:p-8">
+                    <div className="flex items-start justify-between">
+                        <span className="border border-foreground/20 bg-background/80 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em] backdrop-blur-sm">
+                            {project.category}
+                        </span>
+                        <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+                            {project.year}
+                        </span>
+                    </div>
+
+                    <div>
+                        <span className="font-mono text-[10px] tracking-[0.3em] text-accent">{project.index}</span>
+                        <h3 className="mt-1 font-display text-2xl font-bold uppercase leading-none tracking-tight md:text-3xl">
+                            {project.title}
+                        </h3>
+                        <div className="mt-3 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground opacity-0 transition-all duration-300 group-hover:opacity-100">
+                            View project
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </motion.a>
+            </motion.a>
+        </Reveal>
     );
 }
 
 export default function Projects() {
     return (
-        <section id="projects" className="py-24 md:py-32 border-t border-border overflow-hidden bg-background">
-            <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-                
-                {/* Section Header */}
-                <div className="mb-20 flex flex-col md:flex-row md:items-end justify-between gap-8">
-                    <div>
-                        <h3 className="text-4xl md:text-5xl font-black tracking-tight leading-tight">
-                            DIGITAL <br/> CRAFTSMANSHIP.
-                        </h3>
-                    </div>
-                    
-                    <Magnetic>
-                        <a 
-                            href="https://github.com/fzirfn" 
-                            target="_blank" 
-                            rel="noreferrer"
-                            className="group flex items-center gap-2 text-xs font-mono uppercase tracking-widest border-b border-foreground pb-1 hover:text-muted-foreground hover:border-muted-foreground transition-colors cursor-pointer"
-                        >
-                            View Github
-                            <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                        </a>
-                    </Magnetic>
+        <section id="projects" className="relative border-t border-border py-24 md:py-36">
+            <div className="container-px mx-auto max-w-7xl">
+                <div className="flex flex-col justify-between gap-10 md:flex-row md:items-end">
+                    <SectionHeading
+                        index="03"
+                        eyebrow="Selected Work"
+                        title={
+                            <>
+                                Digital
+                                <br />
+                                craftsmanship.
+                            </>
+                        }
+                    />
+
+                    <Reveal delay={0.15}>
+                        <Magnetic>
+                            <a
+                                href="https://github.com/fzirfn"
+                                target="_blank"
+                                rel="noreferrer"
+                                className="group inline-flex items-center gap-2 border-b border-foreground pb-1 font-mono text-[11px] uppercase tracking-[0.25em] transition-colors hover:border-accent hover:text-accent"
+                            >
+                                View GitHub
+                                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                            </a>
+                        </Magnetic>
+                    </Reveal>
                 </div>
 
-                {/* Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-6 auto-rows-[320px]">
-                    {projects.map((project, index) => (
-                        <InteractiveProjectCard key={project.id} project={project} index={index} />
+                <div className="mt-20 grid auto-rows-[300px] grid-cols-1 gap-5 md:grid-cols-12 md:auto-rows-[280px]">
+                    {projects.map((project, i) => (
+                        <ProjectCard key={project.id} project={project} i={i} />
                     ))}
                 </div>
             </div>
         </section>
     );
 }
-

@@ -18,6 +18,7 @@
 /storage/*.key
 /storage/pail
 /vendor
+/dist
 auth.json
 Homestead.json
 Homestead.yaml

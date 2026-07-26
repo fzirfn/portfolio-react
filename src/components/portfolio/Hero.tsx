@@ -1,10 +1,13 @@
-import { Button } from '@/components/ui/button';
-import { motion } from 'framer-motion';
-import { ArrowDown, Github, Linkedin, Mail } from 'lucide-react';
+import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from 'framer-motion';
+import { ArrowDown, ArrowUpRight } from '@phosphor-icons/react';
 import { useEffect, useRef } from 'react';
 import Magnetic from './Magnetic';
+import { EASE } from './Reveal';
 
-function InteractiveDotGrid() {
+/* ------------------------------------------------------------------ */
+/* Interactive dot field — reacts to cursor with displacement + glow   */
+/* ------------------------------------------------------------------ */
+function DotField() {
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
     useEffect(() => {
@@ -13,42 +16,16 @@ function InteractiveDotGrid() {
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
-        let animationFrameId: number;
-        let width = (canvas.width = canvas.offsetWidth);
-        let height = (canvas.height = canvas.offsetHeight);
+        let raf: number;
+        let width = (canvas.width = canvas.offsetWidth * window.devicePixelRatio);
+        let height = (canvas.height = canvas.offsetHeight * window.devicePixelRatio);
 
-        const mouse = { x: -1000, y: -1000 };
+        const mouse = { x: -9999, y: -9999 };
+        const spacing = 34 * window.devicePixelRatio;
+        let dots: { x: number; y: number }[] = [];
 
-        const handleMouseMove = (e: MouseEvent) => {
-            const rect = canvas.getBoundingClientRect();
-            mouse.x = e.clientX - rect.left;
-            mouse.y = e.clientY - rect.top;
-        };
-
-        const handleMouseLeave = () => {
-            mouse.x = -1000;
-            mouse.y = -1000;
-        };
-
-        const handleResize = () => {
-            if (!canvas) return;
-            width = canvas.width = canvas.offsetWidth;
-            height = canvas.height = canvas.offsetHeight;
-            initGrid();
-        };
-
-        window.addEventListener('resize', handleResize);
-        const parent = canvas.parentElement;
-        if (parent) {
-            parent.addEventListener('mousemove', handleMouseMove);
-            parent.addEventListener('mouseleave', handleMouseLeave);
-        }
-
-        const dots: { x: number; y: number }[] = [];
-        const spacing = 32;
-
-        const initGrid = () => {
-            dots.length = 0;
+        const build = () => {
+            dots = [];
             for (let x = spacing / 2; x < width; x += spacing) {
                 for (let y = spacing / 2; y < height; y += spacing) {
                     dots.push({ x, y });
@@ -56,179 +33,254 @@ function InteractiveDotGrid() {
             }
         };
 
+        const onMove = (e: MouseEvent) => {
+            const rect = canvas.getBoundingClientRect();
+            mouse.x = (e.clientX - rect.left) * window.devicePixelRatio;
+            mouse.y = (e.clientY - rect.top) * window.devicePixelRatio;
+        };
+        const onLeave = () => {
+            mouse.x = -9999;
+            mouse.y = -9999;
+        };
+        const onResize = () => {
+            width = canvas.width = canvas.offsetWidth * window.devicePixelRatio;
+            height = canvas.height = canvas.offsetHeight * window.devicePixelRatio;
+            build();
+        };
+
+        const parent = canvas.parentElement;
+        parent?.addEventListener('mousemove', onMove);
+        parent?.addEventListener('mouseleave', onLeave);
+        window.addEventListener('resize', onResize);
+
+        const RADIUS = 150 * window.devicePixelRatio;
+
         const draw = () => {
             ctx.clearRect(0, 0, width, height);
-            
-            const isDark = document.documentElement.classList.contains('dark');
-            const dotColor = isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.06)';
-            const hoverColor = isDark ? 'rgba(255, 255, 255, 0.8)' : 'rgba(0, 0, 0, 0.8)';
+            const dark = document.documentElement.classList.contains('dark');
+            const base = dark ? 'rgba(239,236,228,0.14)' : 'rgba(22,19,13,0.10)';
+            const hot = dark ? 'rgba(93,108,255,0.9)' : 'rgba(40,55,216,0.85)';
 
-            for (let i = 0; i < dots.length; i++) {
-                const dot = dots[i];
-                const dx = mouse.x - dot.x;
-                const dy = mouse.y - dot.y;
+            for (const d of dots) {
+                const dx = mouse.x - d.x;
+                const dy = mouse.y - d.y;
                 const dist = Math.hypot(dx, dy);
 
-                if (dist < 120) {
-                    const scale = (120 - dist) / 120;
-                    ctx.fillStyle = hoverColor;
+                if (dist < RADIUS) {
+                    const t = 1 - dist / RADIUS;
+                    ctx.fillStyle = hot;
+                    ctx.globalAlpha = 0.25 + t * 0.75;
                     ctx.beginPath();
-                    // Subtle magnetic attraction pull on grid dots
-                    ctx.arc(
-                        dot.x + (dx * scale * 0.15), 
-                        dot.y + (dy * scale * 0.15), 
-                        1 + scale * 1.5, 
-                        0, 
-                        Math.PI * 2
-                    );
+                    ctx.arc(d.x + dx * t * 0.18, d.y + dy * t * 0.18, (1 + t * 2.2) * window.devicePixelRatio, 0, Math.PI * 2);
                     ctx.fill();
+                    ctx.globalAlpha = 1;
                 } else {
-                    ctx.fillStyle = dotColor;
+                    ctx.fillStyle = base;
                     ctx.beginPath();
-                    ctx.arc(dot.x, dot.y, 0.75, 0, Math.PI * 2);
+                    ctx.arc(d.x, d.y, window.devicePixelRatio, 0, Math.PI * 2);
                     ctx.fill();
                 }
             }
-            animationFrameId = requestAnimationFrame(draw);
+            raf = requestAnimationFrame(draw);
         };
 
-        initGrid();
+        build();
         draw();
 
         return () => {
-            window.removeEventListener('resize', handleResize);
-            if (parent) {
-                parent.removeEventListener('mousemove', handleMouseMove);
-                parent.removeEventListener('mouseleave', handleMouseLeave);
-            }
-            cancelAnimationFrame(animationFrameId);
+            parent?.removeEventListener('mousemove', onMove);
+            parent?.removeEventListener('mouseleave', onLeave);
+            window.removeEventListener('resize', onResize);
+            cancelAnimationFrame(raf);
         };
     }, []);
 
-    return <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none opacity-40 z-0" />;
+    return <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full opacity-70" />;
 }
 
-export default function Hero() {
+/* ------------------------------------------------------------------ */
+/* Kinetic headline line — words slide up with staggered clipping      */
+/* ------------------------------------------------------------------ */
+function HeadlineLine({ words, delay, outline = false }: { words: string[]; delay: number; outline?: boolean }) {
     return (
-        <section className="relative min-h-[100dvh] flex flex-col justify-center pt-24 pb-16 md:pt-24 md:pb-20 lg:pt-24 lg:pb-24 overflow-hidden bg-background">
-            <InteractiveDotGrid />
-            
-            <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 relative z-10">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-                    
-                    {/* Left Column: Text */}
-                    <div className="lg:col-span-7 order-2 lg:order-1 flex flex-col justify-center">
-                        <motion.div
-                            initial={{ opacity: 0, y: 30 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        <span className="block overflow-hidden pb-[0.08em]">
+            <span className="flex flex-wrap gap-x-[0.22em]">
+                {words.map((word, i) => (
+                    <span key={i} className="inline-block overflow-hidden">
+                        <motion.span
+                            initial={{ y: '110%' }}
+                            animate={{ y: 0 }}
+                            transition={{ duration: 0.9, delay: delay + i * 0.09, ease: EASE }}
+                            className={`inline-block ${outline ? 'text-outline' : ''}`}
                         >
-                            <h1 className="text-5xl sm:text-6xl md:text-8xl lg:text-[6rem] font-black tracking-tighter text-foreground leading-[1.05] mb-6">
-                                SOFTWARE <br />
-                                DEVELOPER.
-                            </h1>
+                            {word}
+                        </motion.span>
+                    </span>
+                ))}
+            </span>
+        </span>
+    );
+}
+
+/* ------------------------------------------------------------------ */
+/* Marquee                                                             */
+/* ------------------------------------------------------------------ */
+const MARQUEE_ITEMS = ['React', 'TypeScript', 'Laravel', 'Kotlin', 'Flutter', 'Next.js', 'MySQL', 'Framer Motion', 'Docker', 'Tailwind CSS'];
+
+function Marquee() {
+    const row = [...MARQUEE_ITEMS, ...MARQUEE_ITEMS];
+    return (
+        <div className="relative overflow-hidden border-y border-border bg-foreground py-3 text-background">
+            <div className="animate-marquee flex w-max items-center gap-8 whitespace-nowrap">
+                {row.map((item, i) => (
+                    <span key={i} className="flex items-center gap-8 font-mono text-xs font-medium uppercase tracking-[0.3em]">
+                        {item}
+                        <span className="text-accent">✦</span>
+                    </span>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+/* ------------------------------------------------------------------ */
+/* Hero                                                                */
+/* ------------------------------------------------------------------ */
+export default function Hero() {
+    const reduce = useReducedMotion();
+    const portraitRef = useRef<HTMLDivElement>(null);
+
+    const mx = useMotionValue(0);
+    const my = useMotionValue(0);
+    const rx = useSpring(useTransform(my, [-0.5, 0.5], [6, -6]), { stiffness: 120, damping: 16 });
+    const ry = useSpring(useTransform(mx, [-0.5, 0.5], [-6, 6]), { stiffness: 120, damping: 16 });
+
+    const onPortraitMove = (e: React.MouseEvent) => {
+        if (reduce || !portraitRef.current) return;
+        const rect = portraitRef.current.getBoundingClientRect();
+        mx.set((e.clientX - rect.left) / rect.width - 0.5);
+        my.set((e.clientY - rect.top) / rect.height - 0.5);
+    };
+    const onPortraitLeave = () => {
+        mx.set(0);
+        my.set(0);
+    };
+
+    return (
+        <section className="relative flex min-h-[100dvh] flex-col overflow-hidden">
+            <DotField />
+
+            {/* Main content */}
+            <div className="container-px relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center pt-28 pb-10">
+                <div className="grid grid-cols-1 items-end gap-14 lg:grid-cols-12">
+                    {/* Left — headline */}
+                    <div className="order-2 lg:order-1 lg:col-span-8">
+                        <motion.div
+                            initial={{ opacity: 0, y: 12 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.6, delay: 0.15, ease: EASE }}
+                            className="mb-8 flex items-center gap-3"
+                        >
+                            <span className="relative flex h-2 w-2">
+                                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
+                                <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+                            </span>
+                            <span className="font-mono text-xs uppercase tracking-[0.3em] text-muted-foreground">
+                                Available for work — Kuala Lumpur
+                            </span>
                         </motion.div>
 
-                        <motion.div
-                            initial={{ opacity: 0, scaleX: 0 }}
-                            animate={{ opacity: 1, scaleX: 1 }}
-                            transition={{ duration: 1, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                            className="w-20 h-1 bg-foreground mb-8 origin-left"
-                        />
+                        <h1 className="font-display text-[clamp(3rem,9.5vw,8.25rem)] font-bold uppercase leading-[0.92] tracking-tight">
+                            <HeadlineLine words={['Software']} delay={0.25} />
+                            <HeadlineLine words={['Developer', '&']} delay={0.4} outline />
+                            <HeadlineLine words={['Mobile', 'Engineer']} delay={0.55} />
+                        </h1>
 
                         <motion.p
-                            initial={{ opacity: 0, y: 20 }}
+                            initial={{ opacity: 0, y: 16 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.8, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-                            className="text-lg md:text-2xl text-muted-foreground mb-10 max-w-xl font-light leading-relaxed tracking-wide"
+                            transition={{ duration: 0.7, delay: 0.9, ease: EASE }}
+                            className="mt-8 max-w-lg text-lg font-light leading-relaxed text-muted-foreground"
                         >
-                            I'm <strong className="font-semibold text-foreground">Irfan Rohimi</strong>. I build high-performance web platforms and seamless mobile experiences with a focus on precision and engineering elegance.
+                            I'm <span className="font-medium text-foreground">Irfan Rohimi</span> — I build high-performance web
+                            platforms and seamless mobile experiences with precision and engineering elegance.
                         </motion.p>
 
                         <motion.div
-                            initial={{ opacity: 0, y: 20 }}
+                            initial={{ opacity: 0, y: 16 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.8, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                            className="flex flex-wrap gap-6 items-center"
+                            transition={{ duration: 0.7, delay: 1.05, ease: EASE }}
+                            className="mt-10 flex flex-wrap items-center gap-4"
                         >
                             <Magnetic>
-                                <Button size="lg" className="h-14 px-10 rounded-none text-base font-semibold tracking-wide uppercase cursor-pointer" asChild>
-                                    <a href="#projects">
-                                        See My Work
-                                    </a>
-                                </Button>
+                                <a
+                                    href="#projects"
+                                    className="group inline-flex h-13 items-center gap-3 bg-foreground px-8 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-background transition-colors hover:bg-accent hover:text-accent-foreground"
+                                >
+                                    See my work
+                                    <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5" />
+                                </a>
                             </Magnetic>
-                            
                             <Magnetic>
-                                <Button size="lg" variant="outline" className="h-14 px-10 rounded-none text-base font-semibold tracking-wide uppercase border-border hover:bg-foreground hover:text-background transition-colors cursor-pointer" asChild>
-                                    <a href="assets/file/resume.pdf" target="_blank" rel="noopener noreferrer">
-                                        View Resume
-                                    </a>
-                                </Button>
+                                <a
+                                    href="/assets/file/RESUME.pdf"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="group inline-flex h-13 items-center gap-3 border border-foreground/40 px-8 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] transition-colors hover:border-foreground hover:bg-foreground hover:text-background"
+                                >
+                                    Résumé
+                                    <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                                </a>
                             </Magnetic>
-                            
-                            <div className="flex items-center gap-4">
-                                <Magnetic>
-                                    <a href="https://github.com/fzirfn" target="_blank" rel="noreferrer" className="flex p-3 border border-border bg-background/50 hover:bg-foreground hover:text-background transition-colors duration-300">
-                                        <Github className="h-5 w-5" />
-                                        <span className="sr-only">GitHub</span>
-                                    </a>
-                                </Magnetic>
-                                <Magnetic>
-                                    <a href="https://www.linkedin.com/in/irfan-rohimi-1496a8319/" target="_blank" rel="noreferrer" className="flex p-3 border border-border bg-background/50 hover:bg-foreground hover:text-background transition-colors duration-300">
-                                        <Linkedin className="h-5 w-5" />
-                                        <span className="sr-only">LinkedIn</span>
-                                    </a>
-                                </Magnetic>
-                                <Magnetic>
-                                    <a href="mailto:fzirfan512@gmail.com" className="flex p-3 border border-border bg-background/50 hover:bg-foreground hover:text-background transition-colors duration-300">
-                                        <Mail className="h-5 w-5" />
-                                        <span className="sr-only">Email</span>
-                                    </a>
-                                </Magnetic>
-                            </div>
                         </motion.div>
                     </div>
 
-                    {/* Right Column: Profile Picture */}
-                    <div className="lg:col-span-5 order-1 lg:order-2 flex justify-center lg:justify-end items-center">
+                    {/* Right — portrait */}
+                    <div className="order-1 lg:order-2 lg:col-span-4">
                         <motion.div
-                            initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                            transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                            className="relative w-full max-w-[320px] aspect-[4/5] group/pic"
+                            initial={{ opacity: 0, scale: 0.96 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.9, delay: 0.5, ease: EASE }}
+                            className="relative mx-auto w-full max-w-[300px]"
+                            style={{ perspective: 800 }}
                         >
-                            {/* Strict geometric framing with smooth hover transforms */}
-                            <div className="absolute inset-0 border border-foreground/10 translate-x-4 translate-y-4 transition-transform duration-500 group-hover/pic:translate-x-2 group-hover/pic:translate-y-2" />
-                            <div className="absolute inset-0 bg-muted border border-border overflow-hidden grayscale hover:grayscale-0 transition-all duration-700">
-                                <img 
-                                    src="/assets/images/irfan-profile-crop.png" 
-                                    alt="Faiz Irfan" 
-                                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover/pic:scale-105"
-                                />
-                            </div>
+                            <motion.div
+                                ref={portraitRef}
+                                onMouseMove={onPortraitMove}
+                                onMouseLeave={onPortraitLeave}
+                                style={reduce ? undefined : { rotateX: rx, rotateY: ry }}
+                                className="relative aspect-[4/5]"
+                            >
+                                {/* Offset frame */}
+                                <div className="absolute inset-0 translate-x-3 translate-y-3 border border-foreground/25" />
+                                <div className="absolute inset-0 overflow-hidden border border-foreground/60 bg-muted">
+                                    <img
+                                        src="/assets/images/irfan-profile-crop.png"
+                                        alt="Irfan Rohimi"
+                                        className="h-full w-full object-cover grayscale transition-all duration-700 hover:grayscale-0"
+                                    />
+                                </div>
+                                {/* Caption chip */}
+                                <div className="absolute -bottom-4 -left-4 border border-foreground/60 bg-background px-4 py-2">
+                                    <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+                                        Irfan Rohimi — <span className="text-accent">EST. 2019</span>
+                                    </span>
+                                </div>
+                            </motion.div>
                         </motion.div>
                     </div>
-
                 </div>
             </div>
-            
-            {/* Minimalist Scroll Indicator */}
-            <motion.div 
+
+            {/* Bottom marquee */}
+            <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ delay: 1.2, duration: 1 }}
-                className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
+                transition={{ duration: 0.8, delay: 1.3 }}
+                className="relative z-10"
             >
-                <span className="text-[10px] uppercase tracking-[0.2em] font-semibold text-muted-foreground">Scroll</span>
-                <motion.div
-                    animate={{ y: [0, 8, 0] }}
-                    transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-                >
-                    <ArrowDown className="w-4 h-4 text-muted-foreground" />
-                </motion.div>
+                <Marquee />
             </motion.div>
         </section>
     );
 }
-

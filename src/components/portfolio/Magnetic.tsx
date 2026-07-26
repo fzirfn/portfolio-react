@@ -1,7 +1,7 @@
 import { useRef, useEffect } from 'react';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
 
-export default function Magnetic({ children }: { children: React.ReactNode }) {
+export default function Magnetic({ children, className }: { children: React.ReactNode; className?: string }) {
     const ref = useRef<HTMLDivElement>(null);
 
     const x = useMotionValue(0);
@@ -57,6 +57,7 @@ export default function Magnetic({ children }: { children: React.ReactNode }) {
     return (
         <motion.div
             ref={ref}
+            className={className}
             style={{ x: springX, y: springY, display: 'inline-block' }}
         >
             {children}

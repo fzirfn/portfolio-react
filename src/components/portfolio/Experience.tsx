@@ -1,5 +1,7 @@
-import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
+import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import { useRef, useState } from 'react';
+import Reveal, { EASE } from './Reveal';
+import SectionHeading from './SectionHeading';
 
 type ItemType = 'work' | 'education';
 
@@ -19,192 +21,186 @@ const timelineData: TimelineItem[] = [
         type: 'work',
         title: 'IT and Software Developer',
         organization: 'KLVTech Sdn Bhd.',
-        date: 'Dec 2025 - Present',
-        description: 'Focused on developing and maintaining modern web applications using the TALL stack and React.',
-        skills: ['Laravel', 'React', 'MySQL']
+        date: 'Dec 2025 — Present',
+        description: 'Developing and maintaining modern web applications using the TALL stack and React.',
+        skills: ['Laravel', 'React', 'MySQL'],
     },
     {
         id: 2,
         type: 'work',
         title: 'K-Youth Graduate Development Program',
         organization: 'Aisling Consulting Sdn Bhd.',
-        date: 'June 2025 - Nov 2025',
-        description: 'Intensive training and development program focusing on professional skills and technical proficiency in full-stack development.',
-        skills: ['Professional Skills', 'Full-stack Dev']
+        date: 'Jun 2025 — Nov 2025',
+        description: 'Intensive training program focused on professional skills and technical proficiency in full-stack development.',
+        skills: ['Professional Skills', 'Full-stack Dev'],
     },
     {
         id: 3,
         type: 'education',
         title: 'Bachelor of Information Technology',
         organization: 'Universiti Teknologi MARA (UiTM)',
-        date: 'Oct 2022 - March 2025',
+        date: 'Oct 2022 — Mar 2025',
         description: 'Specialized in Software Engineering and Application Development.',
-        skills: ['CGPA - 3.51']
+        skills: ['CGPA — 3.51'],
     },
     {
         id: 4,
         type: 'work',
         title: 'Software Developer Internship',
         organization: 'Jomsoft Sdn Bhd.',
-        date: 'Sept 2024 - Feb 2025',
-        description: 'Assisted in building custom enterprise applications with modular architectures.',
-        skills: ['Angular', 'PHP', 'MongoDB', 'Loopback']
+        date: 'Sep 2024 — Feb 2025',
+        description: 'Built custom enterprise applications with modular architectures.',
+        skills: ['Angular', 'PHP', 'MongoDB', 'LoopBack'],
     },
     {
         id: 5,
         type: 'work',
-        title: 'IT support and Web Developer Internship',
-        organization: 'University Malaysia Kelantan (UMK)',
-        date: 'Aug 2021 - March 2023',
+        title: 'IT Support & Web Developer Internship',
+        organization: 'Universiti Malaysia Kelantan (UMK)',
+        date: 'Aug 2021 — Mar 2023',
         description: 'Built university resource tracking and supported local IT web infrastructure.',
-        skills: ['Vanilla PHP', 'MySQL']
+        skills: ['Vanilla PHP', 'MySQL'],
     },
     {
         id: 6,
         type: 'education',
-        title: 'Diploma in Science Computer',
+        title: 'Diploma in Computer Science',
         organization: 'Universiti Teknologi MARA (UiTM)',
-        date: 'Oct 2019 - March 2022',
-        description: 'Core computer science curriculum including data structures, algorithms, and databases.',
-        skills: ['CGPA - 3.51']
+        date: 'Oct 2019 — Mar 2022',
+        description: 'Core CS curriculum: data structures, algorithms, and databases.',
+        skills: ['CGPA — 3.51'],
     },
     {
         id: 7,
         type: 'education',
         title: 'Sijil Pelajaran Malaysia',
         organization: 'Maahad Amir Indra Petra',
-        date: 'Jan 2017 - Dec 2018',
-        description: 'Secondary education with focus on science and mathematics.',
-        skills: []
-    }
+        date: 'Jan 2017 — Dec 2018',
+        description: 'Secondary education with a focus on science and mathematics.',
+        skills: [],
+    },
 ];
 
 type FilterType = 'all' | 'work' | 'education';
+
+const tabs: { id: FilterType; label: string }[] = [
+    { id: 'all', label: 'All' },
+    { id: 'work', label: 'Work' },
+    { id: 'education', label: 'Education' },
+];
 
 export default function Experience() {
     const [filter, setFilter] = useState<FilterType>('all');
     const containerRef = useRef<HTMLDivElement>(null);
 
-    // Track scroll progress within the timeline container to animate the progress line height
     const { scrollYProgress } = useScroll({
         target: containerRef,
-        offset: ["start center", "end center"]
+        offset: ['start 70%', 'end 60%'],
     });
 
-    const scaleY = useSpring(scrollYProgress, {
-        stiffness: 100,
-        damping: 25,
-        restDelta: 0.001
-    });
+    const scaleY = useSpring(scrollYProgress, { stiffness: 90, damping: 24, restDelta: 0.001 });
 
-    const filteredItems = timelineData.filter(item => {
-        if (filter === 'all') return true;
-        return item.type === filter;
-    });
-
-    const tabs: { id: FilterType; label: string }[] = [
-        { id: 'all', label: 'Chronology' },
-        { id: 'work', label: 'Work' },
-        { id: 'education', label: 'Education' }
-    ];
+    const filtered = timelineData.filter((item) => filter === 'all' || item.type === filter);
 
     return (
-        <section id="experience" className="py-24 md:py-32 border-t border-border overflow-hidden bg-background">
-            <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-                
-                {/* Section Header with dynamic sliding Filter Tabs */}
-                <div className="mb-20 flex flex-col md:flex-row md:items-end justify-between gap-8">
-                    <div>
-                        <h3 className="text-4xl md:text-5xl font-black tracking-tight leading-tight">
-                            PROFESSIONAL <br/> JOURNEY.
-                        </h3>
-                    </div>
-
-                    {/* Sliding Filter Pills */}
-                    <div className="flex bg-muted p-1 border border-border/40 relative">
-                        {tabs.map((tab) => (
-                            <button
-                                key={tab.id}
-                                onClick={() => setFilter(tab.id)}
-                                className={`px-5 py-2 text-xs font-mono uppercase tracking-widest relative z-10 transition-colors duration-300 cursor-pointer ${
-                                    filter === tab.id ? 'text-background dark:text-foreground font-bold' : 'text-muted-foreground hover:text-foreground'
-                                }`}
-                            >
-                                {tab.label}
-                                {filter === tab.id && (
-                                    <motion.div 
-                                        layoutId="active-experience-tab"
-                                        className="absolute inset-0 bg-foreground -z-10"
-                                        transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                                    />
-                                )}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-
-                {/* Timeline Container */}
-                <div ref={containerRef} className="relative max-w-3xl mx-auto pl-8 sm:pl-12">
-                    
-                    {/* Background track line */}
-                    <div className="absolute left-[4.5px] top-2 bottom-2 w-[1px] bg-border/40" />
-
-                    {/* Scroll drawing progress line overlay */}
-                    <motion.div 
-                        style={{ scaleY, originY: 0 }}
-                        className="absolute left-[4px] top-2 bottom-2 w-[2px] bg-foreground"
+        <section id="experience" className="relative border-t border-border py-24 md:py-36">
+            <div className="container-px mx-auto max-w-7xl">
+                <div className="flex flex-col justify-between gap-10 md:flex-row md:items-end">
+                    <SectionHeading
+                        index="02"
+                        eyebrow="Experience"
+                        title={
+                            <>
+                                Professional
+                                <br />
+                                journey.
+                            </>
+                        }
                     />
 
-                    <div className="space-y-16">
+                    {/* Filter tabs */}
+                    <Reveal delay={0.15}>
+                        <div className="flex border border-border">
+                            {tabs.map((tab) => (
+                                <button
+                                    key={tab.id}
+                                    onClick={() => setFilter(tab.id)}
+                                    className={`relative px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.2em] transition-colors ${
+                                        filter === tab.id ? 'text-background' : 'text-muted-foreground hover:text-foreground'
+                                    }`}
+                                >
+                                    {filter === tab.id && (
+                                        <motion.span
+                                            layoutId="exp-tab"
+                                            className="absolute inset-0 bg-foreground"
+                                            transition={{ type: 'spring', stiffness: 350, damping: 32 }}
+                                        />
+                                    )}
+                                    <span className="relative">{tab.label}</span>
+                                </button>
+                            ))}
+                        </div>
+                    </Reveal>
+                </div>
+
+                {/* Timeline */}
+                <div ref={containerRef} className="relative mx-auto mt-20 max-w-3xl pl-10 sm:pl-14">
+                    {/* Track */}
+                    <div className="absolute bottom-1 left-[5px] top-1 w-px bg-border" />
+                    {/* Progress */}
+                    <motion.div
+                        style={{ scaleY, originY: 0 }}
+                        className="absolute bottom-1 left-[4.5px] top-1 w-[2px] bg-accent"
+                    />
+
+                    <div className="space-y-14">
                         <AnimatePresence mode="popLayout">
-                            {filteredItems.map((item, index) => (
-                                <motion.div 
+                            {filtered.map((item) => (
+                                <motion.article
                                     key={`${item.type}-${item.id}`}
                                     layout
-                                    initial={{ opacity: 0, x: -20 }}
+                                    initial={{ opacity: 0, x: -18 }}
                                     animate={{ opacity: 1, x: 0 }}
-                                    exit={{ opacity: 0, x: 20 }}
-                                    transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                                    className="relative"
+                                    exit={{ opacity: 0, x: 18 }}
+                                    transition={{ duration: 0.5, ease: EASE }}
+                                    className="group relative"
                                 >
-                                    {/* Timeline bullet dot */}
-                                    <motion.div 
-                                        viewport={{ once: false, margin: "-10%" }}
-                                        whileInView={{ scale: [1, 1.3, 1], backgroundColor: "var(--foreground)" }}
-                                        className="absolute left-[-35.5px] sm:left-[-39.5px] top-2 w-2 h-2 border border-foreground bg-background transition-colors duration-500"
-                                    />
+                                    {/* Node */}
+                                    <span className="absolute -left-[35px] top-[7px] h-[9px] w-[9px] border border-foreground/50 bg-background transition-colors duration-300 group-hover:border-accent group-hover:bg-accent sm:-left-[51px]" />
 
-                                    <div className="mb-2 text-xs font-mono font-bold tracking-widest text-muted-foreground uppercase">
-                                        {item.date} • <span className="text-foreground/80">{item.type}</span>
+                                    <div className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted-foreground">
+                                        {item.date}
+                                        <span className="mx-2 text-border">/</span>
+                                        <span className={item.type === 'work' ? 'text-accent' : 'text-foreground'}>{item.type}</span>
                                     </div>
-                                    
-                                    <h4 className="text-2xl font-bold tracking-tight mb-1">
+
+                                    <h3 className="mt-2 font-display text-2xl font-bold tracking-tight transition-colors duration-300 group-hover:text-accent md:text-[1.7rem]">
                                         {item.title}
-                                    </h4>
-                                    
-                                    <div className="text-sm font-medium tracking-wide uppercase text-muted-foreground mb-4">
+                                    </h3>
+
+                                    <div className="mt-1 text-sm font-medium uppercase tracking-wide text-muted-foreground">
                                         {item.organization}
                                     </div>
 
                                     {item.description && (
-                                        <p className="text-muted-foreground font-light leading-relaxed mb-5 max-w-2xl text-sm md:text-base">
+                                        <p className="mt-4 max-w-2xl text-sm font-light leading-relaxed text-muted-foreground md:text-[15px]">
                                             {item.description}
                                         </p>
                                     )}
 
                                     {item.skills.length > 0 && (
-                                        <div className="flex flex-wrap gap-2">
-                                            {item.skills.map(skill => (
-                                                <span 
-                                                    key={skill} 
-                                                    className="text-[10px] uppercase tracking-widest font-mono font-semibold px-2.5 py-1 border border-border bg-muted/20 text-foreground"
+                                        <div className="mt-5 flex flex-wrap gap-1.5">
+                                            {item.skills.map((skill) => (
+                                                <span
+                                                    key={skill}
+                                                    className="border border-border px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground transition-colors duration-300 group-hover:border-foreground/30 group-hover:text-foreground"
                                                 >
                                                     {skill}
                                                 </span>
                                             ))}
                                         </div>
                                     )}
-                                </motion.div>
+                                </motion.article>
                             ))}
                         </AnimatePresence>
                     </div>
@@ -213,4 +209,3 @@ export default function Experience() {
         </section>
     );
 }
-
