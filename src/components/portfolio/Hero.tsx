@@ -58,8 +58,8 @@ function DotField() {
         const draw = () => {
             ctx.clearRect(0, 0, width, height);
             const dark = document.documentElement.classList.contains('dark');
-            const base = dark ? 'rgba(239,236,228,0.14)' : 'rgba(22,19,13,0.10)';
-            const hot = dark ? 'rgba(93,108,255,0.9)' : 'rgba(40,55,216,0.85)';
+            const base = dark ? 'rgba(245,240,232,0.14)' : 'rgba(28,25,23,0.10)';
+            const hot = dark ? 'rgba(251,146,60,0.9)' : 'rgba(194,65,12,0.85)';
 
             for (const d of dots) {
                 const dx = mouse.x - d.x;

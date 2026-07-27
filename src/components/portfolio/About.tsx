@@ -162,7 +162,7 @@ export default function About() {
 
                     {/* Code window */}
                     <Reveal className="lg:col-span-7" delay={0.18}>
-                        <div className="flex h-full min-h-[380px] flex-col overflow-hidden border border-foreground/15 bg-[#16140f] text-zinc-300">
+                        <div className="flex h-full min-h-[380px] flex-col overflow-hidden border border-foreground/15 bg-[#141210] text-stone-300">
                             {/* Title bar */}
                             <div className="flex items-center justify-between border-b border-white/10 px-5 py-3">
                                 <div className="flex gap-1.5">
@@ -176,7 +176,7 @@ export default function About() {
                                             key={tab}
                                             onClick={() => setActiveTab(tab)}
                                             className={`relative px-3 py-1.5 font-mono text-[11px] transition-colors ${
-                                                activeTab === tab ? 'text-white' : 'text-zinc-500 hover:text-zinc-300'
+                                                activeTab === tab ? 'text-white' : 'text-stone-500 hover:text-stone-300'
                                             }`}
                                         >
                                             {activeTab === tab && (
@@ -201,7 +201,7 @@ export default function About() {
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, y: -8 }}
                                         transition={{ duration: 0.25, ease: EASE }}
-                                        className="font-mono text-[12.5px] leading-relaxed text-zinc-400"
+                                        className="font-mono text-[12.5px] leading-relaxed text-stone-400"
                                     >
                                         <code>{codeSnippets[activeTab].code}</code>
                                     </motion.pre>

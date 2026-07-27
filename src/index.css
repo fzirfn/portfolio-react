@@ -6,55 +6,55 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ============================================================
-   DESIGN SYSTEM — Editorial Ink & Bone
-   Locked accent: cobalt #2837D8 (used for interactive emphasis only)
+   DESIGN SYSTEM — Terracotta & Cream
+   Warm editorial palette with burnt-orange accent
    ============================================================ */
 
 :root {
-    --background: #f4f2ed;
-    --foreground: #16130d;
-    --card: #f4f2ed;
-    --card-foreground: #16130d;
-    --popover: #f4f2ed;
-    --popover-foreground: #16130d;
-    --primary: #16130d;
-    --primary-foreground: #f4f2ed;
-    --secondary: #e9e6df;
-    --secondary-foreground: #16130d;
-    --muted: #eae7e0;
-    --muted-foreground: #6d685d;
-    --accent: #2837d8;
-    --accent-foreground: #f4f2ed;
-    --destructive: #c22e2e;
-    --destructive-foreground: #f4f2ed;
-    --border: #d6d1c7;
-    --input: #d6d1c7;
-    --ring: #2837d8;
+    --background: #faf7f2;
+    --foreground: #1c1917;
+    --card: #faf7f2;
+    --card-foreground: #1c1917;
+    --popover: #faf7f2;
+    --popover-foreground: #1c1917;
+    --primary: #1c1917;
+    --primary-foreground: #faf7f2;
+    --secondary: #f0ece4;
+    --secondary-foreground: #1c1917;
+    --muted: #e8e3d9;
+    --muted-foreground: #78716c;
+    --accent: #c2410c;
+    --accent-foreground: #faf7f2;
+    --destructive: #b91c1c;
+    --destructive-foreground: #faf7f2;
+    --border: #d6d0c4;
+    --input: #d6d0c4;
+    --ring: #c2410c;
     --radius: 0.25rem;
     --font-display: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
     --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
 }
 
 .dark {
-    --background: #12100b;
-    --foreground: #efece4;
-    --card: #12100b;
-    --card-foreground: #efece4;
-    --popover: #12100b;
-    --popover-foreground: #efece4;
-    --primary: #efece4;
-    --primary-foreground: #12100b;
-    --secondary: #1d1a14;
-    --secondary-foreground: #efece4;
-    --muted: #1d1a14;
-    --muted-foreground: #8f897c;
-    --accent: #5d6cff;
-    --accent-foreground: #efece4;
-    --destructive: #e05252;
-    --destructive-foreground: #efece4;
-    --border: #2b271f;
-    --input: #2b271f;
-    --ring: #5d6cff;
+    --background: #0c0a09;
+    --foreground: #f5f0e8;
+    --card: #0c0a09;
+    --card-foreground: #f5f0e8;
+    --popover: #0c0a09;
+    --popover-foreground: #f5f0e8;
+    --primary: #f5f0e8;
+    --primary-foreground: #0c0a09;
+    --secondary: #1c1917;
+    --secondary-foreground: #f5f0e8;
+    --muted: #1c1917;
+    --muted-foreground: #a8a29e;
+    --accent: #fb923c;
+    --accent-foreground: #0c0a09;
+    --destructive: #ef4444;
+    --destructive-foreground: #f5f0e8;
+    --border: #292524;
+    --input: #292524;
+    --ring: #fb923c;
 }
 
 @theme inline {
